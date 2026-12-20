@@ -75,7 +75,7 @@ classes/
   AbstracCrud.py         # CRUD em JSON da versão anterior
 database/
   conexao.py             # Conexão com o PostgreSQL (Neon) e criação da tabela produtos
-  conexao_teste.py       # Banco em memória usado nos testes (em adaptação após a migração)
+  conexao_teste.py       # Conexão PostgreSQL de testes (DATABASE_TEST_URL)
 repositorios/
   ProdutoRepositorio.py  # INSERT, SELECT, UPDATE e DELETE no PostgreSQL
 tests/
@@ -97,6 +97,7 @@ Crie um arquivo `.env` na pasta do projeto com a conexão do seu banco PostgreSQ
 
 ```text
 DATABASE_URL=postgresql://usuario:senha@host/banco
+DATABASE_TEST_URL=postgresql://usuario:senha@host/banco_de_testes
 ```
 
 Na pasta do projeto, inicie o servidor:
@@ -177,7 +178,7 @@ Envie um `DELETE` para `/produtos/002`. Resposta esperada:
 
 ## Testes automatizados
 
-Os testes ficam em `tests/test_api.py` e usam pytest com o `TestClient` do FastAPI, que chama as rotas da API sem precisar subir o servidor.
+Os testes ficam em `tests/test_api.py` e usam pytest com o `TestClient` do FastAPI, que chama as rotas da API sem precisar subir o servidor. Eles rodam contra um banco PostgreSQL de testes, conectado pela variável de ambiente `DATABASE_TEST_URL` (`database/conexao_teste.py` cria a tabela `produtos` se ela não existir e limpa os dados com `TRUNCATE` antes de cada teste).
 
 São 8 testes, cobrindo as rotas e os casos de erro:
 
@@ -190,7 +191,7 @@ São 8 testes, cobrindo as rotas e os casos de erro:
 - `DELETE /produtos/{codigo}` exclui o produto e ele some da listagem
 - `DELETE /produtos/{codigo}` com código inexistente responde 404
 
-Para rodar, instale as dependências de teste e execute o pytest na pasta do projeto:
+Para rodar, configure `DATABASE_TEST_URL` no `.env` apontando para um banco PostgreSQL de testes (separado do banco de produção), instale as dependências de teste e execute o pytest na pasta do projeto:
 
 ```bash
 pip install pytest httpx
